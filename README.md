@@ -1,103 +1,61 @@
-Instagram DP Downloader API by CNX
+# API BY CNX — Instagram DP Downloader
 
-A lightweight Instagram Profile Picture Downloader API built with Python and FastAPI.
+A FastAPI service that looks up profile pictures from publicly accessible Instagram profiles.
 
-API BY CNX | Version 1.0.0
+## Endpoints
 
-Features
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | API information |
+| GET | `/health` | Health check |
+| GET | `/api/dp?username=instagram` | Profile details and profile picture URL |
+| GET | `/api/dp/download?username=instagram` | Download the profile picture |
+| GET | `/docs` | Interactive Swagger documentation |
+| GET | `/redoc` | ReDoc documentation |
 
-- Download publicly accessible Instagram profile pictures.
-- Retrieve HD profile picture URLs when available.
-- Get public profile information.
-- Fast JSON API responses.
-- Swagger API documentation.
-- Health-check endpoint.
-- Input validation and error handling.
-- Ready for Render deployment.
+Example:
 
-Technology
+```bash
+curl "https://YOUR-SERVICE.onrender.com/api/dp?username=instagram"
+curl -L "https://YOUR-SERVICE.onrender.com/api/dp/download?username=instagram" -o instagram-dp.jpg
+```
 
-- Python 3
-- FastAPI
-- Uvicorn
-- Requests
+## Deploy on Render
 
-Installation
+This repository includes `render.yaml`. In Render, create a new Blueprint and connect this repository.
 
-git clone YOUR_REPOSITORY_URL
-cd instagram-dp-downloader
+Manual Web Service settings:
+- Runtime: Python
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
+
+## Run locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+uvicorn main:app --reload
+```
 
-Run Locally
+Open `http://127.0.0.1:8000/docs`.
 
-uvicorn main:app --host 0.0.0.0 --port 8000
+## Limitations
 
-API Endpoints
+- Publicly accessible profiles only. Private-account restrictions are not bypassed.
+- Instagram may rate-limit or block automated lookups. A successful deployment does not guarantee uninterrupted availability.
+- The API returns the profile-picture URL exposed by the upstream library; it does not upscale or create image detail.
+- Use downloaded images only where you have permission and comply with Instagram's terms and applicable law.
+- This is an independent project and is not affiliated with Instagram or Meta.
 
-1. Home
+## Project files
 
-GET /
+- `main.py` — FastAPI application
+- `requirements.txt` — Python dependencies
+- `render.yaml` — Render deployment configuration
+- `README.md` — Documentation
 
-2. Health Check
+## License
 
-GET /health
-
-3. Instagram DP Downloader
-
-GET /api/dp?username=instagram
-
-Example Request
-
-curl "http://localhost:8000/api/dp?username=instagram"
-
-Example JSON Response
-
-{
-  "success": true,
-  "developer": "CNX",
-  "username": "instagram",
-  "profile_pic_url": "https://example.com/profile.jpg"
-}
-
-Response fields depend on publicly available Instagram profile data.
-
-API Documentation
-
-After starting the API, visit:
-
-- Swagger UI: "/docs"
-- ReDoc: "/redoc"
-
-Render Deployment
-
-1. Upload the source code to GitHub.
-2. Open Render Dashboard.
-3. Create a new Web Service.
-4. Connect your GitHub repository.
-5. Select Python runtime.
-
-Build Command:
-
-pip install -r requirements.txt
-
-Start Command:
-
-uvicorn main:app --host 0.0.0.0 --port $PORT
-
-Project Structure
-
-instagram-dp-downloader/
-├── main.py
-├── requirements.txt
-├── README.md
-└── render.yaml
-
-Developer
-
-API BY CNX
-
-Built with Python and FastAPI.
-
-Disclaimer
-
-This API is intended for publicly accessible profile information and legitimate use. Respect Instagram's terms, privacy settings, and applicable laws. It does not bypass private-account restrictions.
+MIT
