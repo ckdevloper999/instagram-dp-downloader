@@ -70,7 +70,6 @@ def profile_picture(username: str = Query(..., min_length=1, max_length=31)):
         "full_name": profile.full_name,
         "is_private": profile.is_private,
         "profile_pic_url": profile.profile_pic_url,
-        "profile_pic_url_hd": profile.profile_pic_url,
     }
 
 @app.get("/api/dp/download", tags=["Instagram DP"])
@@ -88,6 +87,9 @@ def download_profile_picture(username: str = Query(..., min_length=1, max_length
             headers={"User-Agent": "Mozilla/5.0"},
         )
         response.raise_for_status()
+        final_host = response.url.host
+        if not (final_host == "instagram.com" or final_host.endswith(".cdninstagram.com") or final_host.endswith(".fbcdn.net")):
+            raise HTTPException(status_code=502, detail="Instagram redirected to an unexpected image host.")
         content_type = response.headers.get("content-type", "")
         if not content_type.startswith("image/"):
             raise HTTPException(status_code=502, detail="The profile image could not be downloaded.")
