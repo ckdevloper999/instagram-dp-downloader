@@ -78,7 +78,7 @@ def download_profile_picture(username: str = Query(..., min_length=1, max_length
     profile = get_profile(username)
     image_url = profile.profile_pic_url
     parsed = urlparse(image_url)
-    if parsed.scheme != "https" or parsed.hostname not in {"instagram.com", "www.instagram.com", "cdninstagram.com", "scontent.cdninstagram.com"} and not (parsed.hostname and parsed.hostname.endswith(".cdninstagram.com")):
+    if parsed.scheme != "https" or not parsed.hostname or not (parsed.hostname == "instagram.com" or parsed.hostname.endswith(".cdninstagram.com") or parsed.hostname.endswith(".fbcdn.net")):
         raise HTTPException(status_code=502, detail="Instagram returned an unexpected image URL.")
     try:
         response = httpx.get(
